@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>Productoverzicht</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 30px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background-color: #f2f2f2; }
+    img { width: 80px; height: auto; }
+    form {
+      padding: 15px;
+      border: 1px solid #ccc;
+      width: 400px;
+      background-color: #fafafa;
+    }
+    input[type="text"], input[type="number"], input[type="url"] {
+      width: 100%;
+      padding: 6px;
+      margin-bottom: 10px;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 6px 10px;
+      background-color: #0078d4;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-right: 4px;
+    }
+    button:hover { background-color: #005ea1; }
+    .action-btn { font-size: 0.9em; }
+    .delete { background-color: #d62828; }
+    .delete:hover { background-color: #a91f1f; }
+    .edit { background-color: #f4a261; }
+    .edit:hover { background-color: #e08938; }
+  </style>
+</head>
+<body>
+  <h1>Productoverzicht</h1>
+  <table id="productTable">
+    <thead>
+      <tr>
+        <th>Productnaam</th>
+        <th>Productnummer</th>
+        <th>Voorraad</th>
+        <th>Foto</th>
+        <th>Foto-link</th>
+        <th>Acties</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Voorbeeldproduct A</td>
+        <td>1001</td>
+        <td>25</td>
+        <td><img src="[voorbeeld.nl](https://voorbeeld.nl/fotoA.jpg)" alt="Product A"></td>
+        <td><a href="[voorbeeld.nl](https://voorbeeld.nl/fotoA.jpg)" target="_blank">Bekijk</a></td>
+        <td>
+          <button class="action-btn edit">Bewerk</button>
+          <button class="action-btn delete">Verwijder</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Nieuw product toevoegen</h2>
+  <form id="addProductForm">
+    <label>Productnaam:</label>
+    <input type="text" id="productnaam" required>
+    <label>Productnummer:</label>
+    <input type="number" id="productnummer" required>
+    <label>Voorraad:</label>
+    <input type="number" id="voorraad" required>
+    <label>Foto-link:</label>
+    <input type="url" id="fotolink" placeholder="https://..." required>
+    <button type="submit">Toevoegen</button>
+  </form>
+
+  <script>
+    const form = document.getElementById('addProductForm');
+    const tableBody = document.querySelector('#productTable tbody');
+
+    // Functie om een rij toe te voegen
+    function voegRijToe(naam, nummer, voorraad, fotolink) {
+      const row = tableBody.insertRow();
+      row.innerHTML = `
+        <td>${naam}</td>
+        <td>${nummer}</td>
+        <td>${voorraad}</td>
+        <td><img src="${fotolink}" alt="${naam}"></td>
+        <td><a href="${fotolink}" target="_blank">Bekijk</a></td>
+        <td>
+          <button class="action-btn edit">Bewerk</button>
+          <button class="action-btn delete">Verwijder</button>
+        </td>
+      `;
+    }
+
+    // Voeg nieuw product toe via formulier
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const naam = document.getElementById('productnaam').value;
+      const nummer = document.getElementById('productnummer').value;
+      const voorraad = document.getElementById('voorraad').value;
+      const fotolink = document.getElementById('fotolink').value;
+      voegRijToe(naam, nummer, voorraad, fotolink);
+      form.reset();
+    });
+
+    // Luister naar klikken op bewerk/verwijder knoppen
+    tableBody.addEventListener('click', e => {
+      if (e.target.classList.contains('delete')) {
+        e.target.closest('tr').remove();
+      } else if (e.target.classList.contains('edit')) {
+        const row = e.target.closest('tr');
+        const cells = row.querySelectorAll('td');
+        const naam = prompt('Nieuwe productnaam:', cells[0].textContent);
+        const nummer = prompt('Nieuw productnummer:', cells[1].textContent);
+        const voorraad = prompt('Nieuwe voorraad:', cells[2].textContent);
+        const fotolink = prompt('Nieuwe foto-link:', cells[4].querySelector('a').href);
+
+        if (naam && nummer && voorraad && fotolink) {
+          cells[0].textContent = naam;
+          cells[1].textContent = nummer;
+          cells[2].textContent = voorraad;
+          cells[3].querySelector('img').src = fotolink;
+          cells[3].querySelector('img').alt = naam;
+          cells[4].querySelector('a').href = fotolink;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
